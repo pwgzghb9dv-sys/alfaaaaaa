@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - Собранные данные</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #EF3124;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #EF3124;
+        }
+
+        .data-table {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #EF3124;
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .ip-address {
+            font-family: monospace;
+            color: #EF3124;
+            font-weight: 600;
+        }
+
+        .location {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .device-info {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .photo-link {
+            color: #EF3124;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .photo-link:hover {
+            text-decoration: underline;
+        }
+
+        .refresh-btn {
+            background: #EF3124;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .refresh-btn:hover {
+            background: #d6281c;
+        }
+
+        .details {
+            display: none;
+            margin-top: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .details.show {
+            display: block;
+        }
+
+        .toggle-details {
+            color: #EF3124;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: underline;
+        }
+
+        .map-link {
+            color: #EF3124;
+            text-decoration: none;
+        }
+
+        .map-link:hover {
+            text-decoration: underline;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .export-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        .export-btn:hover {
+            background: #218838;
+        }
+
+        .map-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            height: 400px;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .fingerprint-info {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .fingerprint-info strong {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Админ-панель - Собранные данные</h1>
+        <button class="refresh-btn" onclick="loadData()">Обновить данные</button>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>Поиск по IP</label>
+                <input type="text" id="filterIP" placeholder="Введите IP..." oninput="applyFilters()">
+            </div>
+            <div class="filter-group">
+                <label>С фото</label>
+                <select id="filterPhoto" onchange="applyFilters()">
+                    <option value="all">Все</option>
+                    <option value="yes">С фото</option>
+                    <option value="no">Без фото</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>С геолокацией</label>
+                <select id="filterLocation" onchange="applyFilters()">
+                    <option value="all">Все</option>
+                    <option value="yes">С геолокацией</option>
+                    <option value="no">Без геолокации</option>
+                </select>
+            </div>
+            <button class="export-btn" onclick="exportToCSV()">Экспорт CSV</button>
+        </div>
+        
+        <div class="stats" id="stats"></div>
+        
+        <div class="map-container" id="mapContainer" style="display: none;">
+            <h3 style="margin-bottom: 15px; color: #EF3124;">Карта геолокаций</h3>
+            <div id="map"></div>
+        </div>
+        
+        <div class="data-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Время</th>
+                        <th>IP адрес</th>
+                        <th>Геолокация</th>
+                        <th>Устройство</th>
+                        <th>Фото</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTable">
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px;">
+                            Загрузка данных...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let allData = [];
+        let filteredData = [];
+
+        async function loadData() {
+            try {
+                const response = await fetch('/api/admin');
+                allData = await response.json();
+                filteredData = allData;
+                
+                updateStats(filteredData);
+                updateTable(filteredData);
+                updateMap(filteredData);
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                document.getElementById('dataTable').innerHTML = 
+                    '<tr><td colspan="6" style="text-align: center; padding: 40px; color: red;">Ошибка загрузки данных</td></tr>';
+            }
+        }
+
+        function applyFilters() {
+            const ipFilter = document.getElementById('filterIP').value.toLowerCase();
+            const photoFilter = document.getElementById('filterPhoto').value;
+            const locationFilter = document.getElementById('filterLocation').value;
+
+            filteredData = allData.filter(item => {
+                // Фильтр по IP
+                if (ipFilter && (!item.ip || !item.ip.toLowerCase().includes(ipFilter))) {
+                    return false;
+                }
+
+                // Фильтр по фото
+                if (photoFilter === 'yes' && !item.photo) {
+                    return false;
+                }
+                if (photoFilter === 'no' && item.photo) {
+                    return false;
+                }
+
+                // Фильтр по геолокации
+                if (locationFilter === 'yes' && (!item.geolocation || !item.geolocation.latitude)) {
+                    return false;
+                }
+                if (locationFilter === 'no' && item.geolocation && item.geolocation.latitude) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            updateStats(filteredData);
+            updateTable(filteredData);
+            updateMap(filteredData);
+        }
+
+        function updateMap(data) {
+            const locations = data.filter(d => d.geolocation && d.geolocation.latitude);
+            
+            if (locations.length === 0) {
+                document.getElementById('mapContainer').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('mapContainer').style.display = 'block';
+            
+            // Используем OpenStreetMap через Leaflet (без API ключа)
+            const mapDiv = document.getElementById('map');
+            
+            // Если Leaflet не загружен, используем простые ссылки
+            if (typeof L === 'undefined') {
+                // Загружаем Leaflet
+                const link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+                document.head.appendChild(link);
+                
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+                script.onload = () => {
+                    initMap(locations);
+                };
+                document.head.appendChild(script);
+            } else {
+                initMap(locations);
+            }
+        }
+
+        function initMap(locations) {
+            const mapDiv = document.getElementById('map');
+            mapDiv.innerHTML = ''; // Очищаем перед инициализацией
+            
+            // Инициализируем карту
+            const map = L.map('map').setView([locations[0].geolocation.latitude, locations[0].geolocation.longitude], 10);
+            
+            // Добавляем слой OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            // Добавляем маркеры для каждой локации
+            locations.forEach((item, index) => {
+                const loc = item.geolocation;
+                const popupText = `
+                    <strong>IP:</strong> ${item.ip || 'N/A'}<br>
+                    <strong>Время:</strong> ${new Date(item.timestamp).toLocaleString('ru-RU')}<br>
+                    <strong>Точность:</strong> ${loc.accuracy ? Math.round(loc.accuracy) + 'м' : 'N/A'}
+                `;
+                L.marker([loc.latitude, loc.longitude])
+                    .addTo(map)
+                    .bindPopup(popupText);
+            });
+            
+            // Если несколько точек, подгоняем зум
+            if (locations.length > 1) {
+                const bounds = locations.map(loc => [loc.geolocation.latitude, loc.geolocation.longitude]);
+                map.fitBounds(bounds);
+            }
+        }
+
+        function exportToCSV() {
+            if (filteredData.length === 0) {
+                alert('Нет данных для экспорта');
+                return;
+            }
+
+            const headers = ['Время', 'IP', 'Геолокация', 'Провайдер', 'Устройство', 'Платформа', 'Браузер', 'Фото'];
+            const rows = filteredData.map(item => {
+                const date = new Date(item.timestamp).toLocaleString('ru-RU');
+                const location = item.geolocation && item.geolocation.latitude 
+                    ? `${item.geolocation.latitude},${item.geolocation.longitude}`
+                    : 'Нет';
+                const provider = item.ipInfo ? `${item.ipInfo.isp || ''} (${item.ipInfo.city || ''})` : 'Нет';
+                const device = item.device ? item.device.platform || 'Unknown' : 'Unknown';
+                const browser = item.device ? item.device.userAgent?.split(' ')[0] || 'Unknown' : 'Unknown';
+                const photo = item.photo ? 'Да' : 'Нет';
+                
+                return [date, item.ip || 'N/A', location, provider, device, browser, photo];
+            });
+
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+            ].join('\n');
+
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `tracker_data_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function updateStats(data) {
+            const stats = {
+                total: data.length,
+                withLocation: data.filter(d => d.geolocation && d.geolocation.latitude).length,
+                withPhoto: data.filter(d => d.photo).length,
+                uniqueIPs: new Set(data.map(d => d.ip)).size
+            };
+
+            document.getElementById('stats').innerHTML = `
+                <div class="stat-card">
+                    <h3>Всего записей</h3>
+                    <div class="value">${stats.total}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>С геолокацией</h3>
+                    <div class="value">${stats.withLocation}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>С фото</h3>
+                    <div class="value">${stats.withPhoto}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Уникальных IP</h3>
+                    <div class="value">${stats.uniqueIPs}</div>
+                </div>
+            `;
+        }
+
+        function updateTable(data) {
+            if (data.length === 0) {
+                document.getElementById('dataTable').innerHTML = 
+                    '<tr><td colspan="6" style="text-align: center; padding: 40px;">Нет данных</td></tr>';
+                return;
+            }
+
+            const tbody = document.getElementById('dataTable');
+            tbody.innerHTML = data.map((item, index) => {
+                const date = new Date(item.timestamp);
+                const dateStr = date.toLocaleString('ru-RU');
+                
+                const location = item.geolocation && item.geolocation.latitude 
+                    ? `${item.geolocation.latitude.toFixed(4)}, ${item.geolocation.longitude.toFixed(4)}`
+                    : 'Не определено';
+                
+                const locationLink = item.geolocation && item.geolocation.latitude
+                    ? `<a href="https://www.google.com/maps?q=${item.geolocation.latitude},${item.geolocation.longitude}" target="_blank" class="map-link">${location}</a>`
+                    : location;
+
+                const device = item.device 
+                    ? `${item.device.platform || 'Unknown'} - ${item.device.userAgent?.substring(0, 50) || 'N/A'}...`
+                    : 'Не определено';
+
+                const fingerprintInfo = item.device ? `
+                    <div class="fingerprint-info">
+                        ${item.device.canvas ? '<strong>Canvas:</strong> ' + (item.device.canvas.canvasHash || 'N/A').substring(0, 30) + '...<br>' : ''}
+                        ${item.device.webgl ? '<strong>WebGL:</strong> ' + (item.device.webgl.renderer || 'N/A').substring(0, 30) + '...<br>' : ''}
+                        ${item.device.audio ? '<strong>Audio:</strong> ' + (item.device.audio.audioFingerprint || 'N/A').substring(0, 20) + '<br>' : ''}
+                        ${item.device.hardwareConcurrency ? '<strong>CPU cores:</strong> ' + item.device.hardwareConcurrency + '<br>' : ''}
+                        ${item.device.deviceMemory ? '<strong>RAM:</strong> ' + item.device.deviceMemory + 'GB<br>' : ''}
+                        ${item.device.installedFonts ? '<strong>Fonts:</strong> ' + item.device.installedFonts.length + '<br>' : ''}
+                        ${item.ipInfo ? '<strong>ISP:</strong> ' + (item.ipInfo.isp || 'N/A') + '<br>' : ''}
+                        ${item.network && item.network.localIPs ? '<strong>Local IPs:</strong> ' + item.network.localIPs.join(', ') + '<br>' : ''}
+                    </div>
+                ` : '';
+
+                const photo = item.photo 
+                    ? `<a href="/uploads/${item.photo}" target="_blank" class="photo-link">Просмотр</a>`
+                    : 'Нет';
+
+                const details = JSON.stringify(item, null, 2);
+
+                return `
+                    <tr>
+                        <td>${dateStr}</td>
+                        <td><span class="ip-address">${item.ip || 'N/A'}</span></td>
+                        <td><span class="location">${locationLink}</span></td>
+                        <td>
+                            <span class="device-info">${device}</span>
+                            ${fingerprintInfo}
+                        </td>
+                        <td>${photo}</td>
+                        <td>
+                            <span class="toggle-details" onclick="toggleDetails(${index})">Подробнее</span>
+                        </td>
+                    </tr>
+                    <tr id="details-${index}">
+                        <td colspan="6">
+                            <div class="details" id="details-content-${index}">
+                                <pre>${details}</pre>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleDetails(index) {
+            const details = document.getElementById(`details-content-${index}`);
+            details.classList.toggle('show');
+        }
+
+        // Загрузка данных при открытии страницы
+        loadData();
+        
+        // Автообновление каждые 5 секунд
+        setInterval(loadData, 5000);
+    </script>
+</body>
+</html>
+

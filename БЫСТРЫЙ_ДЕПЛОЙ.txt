@@ -1,0 +1,45 @@
+🚀 БЫСТРЫЙ ДЕПЛОЙ НА FLY.IO
+============================
+
+ВАРИАНТ 1: Автоматический деплой (рекомендуется)
+-------------------------------------------------
+Просто запустите скрипт:
+./QUICK_DEPLOY.sh
+
+ВАРИАНТ 2: Ручной деплой
+-------------------------
+1. Установите flyctl:
+   curl -L https://fly.io/install.sh | sh
+
+2. Войдите в Fly.io:
+   fly auth login
+
+3. Создайте приложение:
+   fly apps create alpha-bank-check
+
+4. Задеплойте:
+   fly deploy
+
+ДОСТУПНЫЕ URL ПОСЛЕ ДЕПЛОЯ:
+----------------------------
+✅ Основной: https://alpha-bank-check.fly.dev
+✅ Алиас 1: https://alpha-bank-check.fly.dev/квитанция_платежа_ао_альфабанк
+✅ Алиас 2: https://alpha-bank-check.fly.dev/чек
+✅ Алиас 3: https://alpha-bank-check.fly.dev/receipt
+✅ Админка: https://alpha-bank-check.fly.dev/admin
+
+Все алиасы автоматически перенаправляют на главную страницу с чеком.
+
+ПРОВЕРКА СТАТУСА:
+-----------------
+fly status
+
+ПРОСМОТР ЛОГОВ:
+---------------
+fly logs
+
+ОСТАНОВКА/ЗАПУСК:
+-----------------
+fly apps stop alpha-bank-check
+fly apps start alpha-bank-check
+

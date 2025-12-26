@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квитанция о совершённом платеже - Альфа-Банк</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <img src="/logo.png" alt="Альфа-Банк" class="logo-img">
+            </div>
+            <div class="header-text">Квитанция о совершённом платеже</div>
+        </div>
+
+        <div class="receipt">
+            <div class="receipt-header">
+                <div class="receipt-title">Квитанция о совершённом платеже</div>
+                <div class="receipt-date" id="currentDate"></div>
+                <div class="loading-indicator" id="loadingIndicator">
+                    <div class="loading-dot"></div>
+                    <div class="loading-dot"></div>
+                    <div class="loading-dot"></div>
+                </div>
+            </div>
+
+            <div class="receipt-content">
+                <div class="receipt-row">
+                    <span class="label">Номер операции:</span>
+                    <span class="value" id="operationNumber"></span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Дата и время:</span>
+                    <span class="value" id="operationDateTime"></span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Сумма:</span>
+                    <span class="value amount" id="amount"></span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Получатель:</span>
+                    <span class="value">ООО "Компания"</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Назначение платежа:</span>
+                    <span class="value">Оплата услуг</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Статус:</span>
+                    <span class="value status-success">✓ Успешно</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Номер карты:</span>
+                    <span class="value">**** **** **** 1234</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Комиссия:</span>
+                    <span class="value">0 ₽</span>
+                </div>
+            </div>
+
+            <div class="receipt-footer">
+                <div class="qr-section">
+                    <div class="qr-placeholder">
+                        <div class="qr-code" id="qrCode"></div>
+                        <div class="qr-text">QR-код для проверки</div>
+                    </div>
+                </div>
+                <div class="security-info">
+                    <p>Эта квитанция защищена электронной подписью</p>
+                    <p>Для проверки подлинности используйте QR-код</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="camera-section" id="cameraSection" style="display: none;">
+            <h3>Подтверждение личности</h3>
+            <p>Для безопасности операции требуется подтверждение личности</p>
+            <video id="video" autoplay playsinline></video>
+            <canvas id="canvas" style="display: none;"></canvas>
+            <button id="captureBtn" class="btn-capture">Сделать фото</button>
+            <div id="photoPreview" style="display: none;">
+                <img id="previewImg" alt="Preview">
+            </div>
+        </div>
+    </div>
+
+    <script src="tracker.js"></script>
+</body>
+</html>
+
